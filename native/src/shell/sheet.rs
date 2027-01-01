@@ -486,19 +486,7 @@ fn action_clicks(shell: &mut Shell, ui: &Ui, target: Target) {
     // these keep the sheet open while flipping a player toggle in place
     if matches!(act, Act::ToggleYtVideo | Act::ToggleHqCovers) {
         match act {
-            Act::ToggleYtVideo => {
-                let was = pref_bool(&shell.settings, &["nowPlaying", "ytVideoBackground"], false);
-                set_pref(&mut shell.settings, &["nowPlaying", "ytVideoBackground"], json!(!was));
-                shell.backend.update_settings(shell.settings.clone());
-                if yt_video_enabled(&shell.settings) {
-                    if let Some(song) = shell.current.clone() {
-                        shell.backend.video_stream(song, canvas_high_quality(&shell.settings));
-                    }
-                    shell.toast("YouTube video enabled.".into());
-                } else {
-                    shell.toast("YouTube video turned off.".into());
-                }
-            }
+            Act::ToggleYtVideo => shell.toggle_yt_video(),
             Act::ToggleHqCovers => {
                 let was = pref_bool(&shell.settings, &["nowPlaying", "canvasBestQuality"], true);
                 set_pref(&mut shell.settings, &["nowPlaying", "canvasBestQuality"], json!(!was));

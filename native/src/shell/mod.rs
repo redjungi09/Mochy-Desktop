@@ -1610,6 +1610,21 @@ impl Shell {
         phone::draw(self, ui, scene, text, m);
     }
 
+    // the youtube video behind the player on or off, from the player's menu or ctrl/cmd+y
+    pub(crate) fn toggle_yt_video(&mut self) {
+        let was = settings_prefs::pref_bool(&self.settings, &["nowPlaying", "ytVideoBackground"], false);
+        settings_prefs::set_pref(&mut self.settings, &["nowPlaying", "ytVideoBackground"], serde_json::json!(!was));
+        self.backend.update_settings(self.settings.clone());
+        if settings_prefs::yt_video_enabled(&self.settings) {
+            if let Some(song) = self.current.clone() {
+                self.backend.video_stream(song, settings_prefs::canvas_high_quality(&self.settings));
+            }
+            self.toast("YouTube video enabled.".into());
+        } else {
+            self.toast("YouTube video turned off.".into());
+        }
+    }
+
     // keyboard shortcuts, true when one was used
     pub fn shortcut(&mut self, key: &str, cmd: bool, alt: bool) -> bool {
         // nothing behind the who's listening screen answers the keyboard until someone's picked
@@ -1639,6 +1654,8 @@ impl Shell {
             ("right", true, false) => self.next(),
             ("left", true, false) => self.previous(),
             ("p", true, false) => self.full_open = !self.full_open && self.current.is_some(),
+            // the youtube video behind the player, from the player itself
+            ("y", true, false) if self.full_open && self.current.is_some() => self.toggle_yt_video(),
             ("media_play_pause", false, false) => self.toggle_play(),
             ("media_play", false, false) => self.resume_or_retry(),
             ("media_pause", false, false) => self.pause_playback(),
